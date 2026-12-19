@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول · Orderji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Zain:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub.css">
+</head>
+<body>
+<div class="hero-login">
+  <div class="hero-top"><div class="logo">Order<span>ji</span></div><small>by NORTHKEEL</small></div>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <h1>مطعمك بيشتغل<br>وإنت مرتاح.</h1>
+      <p>سيستم واحد بيستقبل كل أوردر من الواتساب، يدخله المطبخ على طول، ويحسبلك ربحك الحقيقي كل يوم. ولا أوردر هيضيع تاني.</p>
+      <p class="fomo-line">كل رسالة بتتأخر عليها، أوردر بيروح لمطعم تاني.</p>
+    </div>
+    <div class="login-card">
+      <div class="logo">Order<span>ji</span></div>
+      <h2 style="margin:18px 0 4px">أهلًا بيك</h2>
+      <div class="muted">ادخل باليوزر والباسورد بتوعك</div>
+      <form id="f">
+        <label>اليوزر</label>
+        <input id="u" autocomplete="username" dir="ltr" required autofocus>
+        <label>الباسورد</label>
+        <input id="p" type="password" autocomplete="current-password" dir="ltr" required>
+        <button style="width:100%;margin-top:14px;padding:13px">دخول</button>
+        <div class="err" id="err"></div>
+      </form>
+      <p class="muted" style="margin-top:18px">مطعمك لسه مش معانا؟ <a href="/join">قدّم من هنا</a></p>
+      <div class="powered">Orderji <b>by NORTHKEEL</b></div>
+    </div>
+  </div>
+</div>
+<script>
+const next = new URLSearchParams(location.search).get('next') || '';
+fetch('/hub/api/me').then(r => r.json()).then(j => { if (j.user && !next) location.href = j.home; }).catch(() => { });
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const err = document.getElementById('err'); err.textContent = '';
+  const r = await fetch('/hub/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: document.getElementById('u').value, password: document.getElementById('p').value, next }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { err.textContent = j.error || 'حصل خطأ'; return; }
+  // نروح بس لصفحة جوه نفس الموقع
+  location.href = /^\/(?![\/\\])/.test(j.go || '') ? j.go : '/';
+};
+</script>
+</body>
+</html>
